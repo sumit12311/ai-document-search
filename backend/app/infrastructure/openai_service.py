@@ -1,5 +1,7 @@
 import logging
+
 from openai import OpenAI
+
 from app.core.config import settings
 from app.domain.llm_service import LLMService
 
@@ -32,7 +34,7 @@ class OpenAIService(LLMService):
     def generate_embeddings_batch(self, texts: list[str]) -> list[list[float]]:
         if not texts:
             return []
-            
+
         try:
             cleaned_texts = [t.replace("\n", " ") for t in texts]
             response = self.client.embeddings.create(

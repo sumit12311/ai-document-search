@@ -1,8 +1,10 @@
 import logging
-from typing import Any
+from typing import Any, cast
+
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
 from qdrant_client.http.exceptions import UnexpectedResponse
+
 from app.core.config import settings
 from app.domain.vector_storage import VectorStorageService
 
@@ -30,9 +32,13 @@ class QdrantVectorStorage(VectorStorageService):
                         distance=models.Distance.COSINE,
                     ),
                 )
-                logger.info(f"Qdrant: Created collection '{collection_name}' with size {vector_size}.")
+                logger.info(
+                    f"Qdrant: Created collection '{collection_name}' with size {vector_size}."
+                )
         except Exception as e:
-            logger.error(f"Failed to check or create Qdrant collection '{collection_name}': {e}")
+            logger.error(
+                f"Failed to check or create Qdrant collection '{collection_name}': {e}"
+            )
             raise RuntimeError(f"Qdrant collection creation error: {e}") from e
 
     def upsert_chunks(
@@ -46,14 +52,18 @@ class QdrantVectorStorage(VectorStorageService):
             self.client.upsert(
                 collection_name=collection_name,
                 points=models.Batch(
-                    ids=ids,
+                    ids=cast(list[int | str], ids),
                     vectors=vectors,
                     payloads=payloads,
                 ),
             )
-            logger.info(f"Qdrant: Successfully upserted {len(ids)} chunks to '{collection_name}'.")
+            logger.info(
+                f"Qdrant: Successfully upserted {len(ids)} chunks to '{collection_name}'."
+            )
         except Exception as e:
-            logger.error(f"Failed to upsert points to Qdrant collection '{collection_name}': {e}")
+            logger.error(
+                f"Failed to upsert points to Qdrant collection '{collection_name}': {e}"
+            )
             raise RuntimeError(f"Qdrant upsert error: {e}") from e
 
     def search_similarity(
@@ -70,7 +80,7 @@ class QdrantVectorStorage(VectorStorageService):
                 limit=limit,
                 score_threshold=score_threshold,
             )
-            
+
             payloads = []
             for hit in results:
                 payload = hit.payload or {}
@@ -78,7 +88,7 @@ class QdrantVectorStorage(VectorStorageService):
                 payload["search_score"] = hit.score
                 payload["vector_id"] = str(hit.id)
                 payloads.append(payload)
-                
+
             return payloads
         except UnexpectedResponse as e:
             logger.warning(f"Qdrant collection '{collection_name}' search failed: {e}")
@@ -91,7 +101,9 @@ class QdrantVectorStorage(VectorStorageService):
         try:
             if self.client.collection_exists(collection_name):
                 self.client.delete_collection(collection_name=collection_name)
-                logger.info(f"Qdrant: Successfully deleted collection '{collection_name}'.")
+                logger.info(
+                    f"Qdrant: Successfully deleted collection '{collection_name}'."
+                )
         except Exception as e:
             logger.error(f"Failed to delete Qdrant collection '{collection_name}': {e}")
             raise RuntimeError(f"Qdrant deletion error: {e}") from e

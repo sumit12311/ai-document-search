@@ -2,6 +2,7 @@ import os
 
 # Guarantee testing environment before importing app settings to prevent side-effects
 os.environ["ENVIRONMENT"] = "testing"
+os.environ["OPENAI_API_KEY"] = "mock-openai-key-for-testing-only"
 
 import pytest
 from fastapi.testclient import TestClient
