@@ -6,7 +6,11 @@ def test_user_registration_and_roles(client: TestClient) -> None:
     # 1. Register first user (should automatically become ADMIN)
     response = client.post(
         "/api/v1/auth/register",
-        json={"email": "admin@example.com", "username": "adminuser", "password": "supersecurepassword123"},
+        json={
+            "email": "admin@example.com",
+            "username": "adminuser",
+            "password": "supersecurepassword123",
+        },
     )
     assert response.status_code == status.HTTP_201_CREATED
     data = response.json()
@@ -19,7 +23,11 @@ def test_user_registration_and_roles(client: TestClient) -> None:
     # 2. Register second user (should become default VIEWER)
     response = client.post(
         "/api/v1/auth/register",
-        json={"email": "viewer@example.com", "username": "vieweruser", "password": "anotherpassword789"},
+        json={
+            "email": "viewer@example.com",
+            "username": "vieweruser",
+            "password": "anotherpassword789",
+        },
     )
     assert response.status_code == status.HTTP_201_CREATED
     data = response.json()
@@ -32,13 +40,21 @@ def test_duplicate_user_registration_prevention(client: TestClient) -> None:
     # Register first user
     client.post(
         "/api/v1/auth/register",
-        json={"email": "user@example.com", "username": "testuser", "password": "password12345"},
+        json={
+            "email": "user@example.com",
+            "username": "testuser",
+            "password": "password12345",
+        },
     )
 
     # Register again with duplicate email
     response = client.post(
         "/api/v1/auth/register",
-        json={"email": "user@example.com", "username": "differentusername", "password": "password12345"},
+        json={
+            "email": "user@example.com",
+            "username": "differentusername",
+            "password": "password12345",
+        },
     )
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert "email" in response.json()["detail"].lower()
@@ -46,7 +62,11 @@ def test_duplicate_user_registration_prevention(client: TestClient) -> None:
     # Register again with duplicate username
     response = client.post(
         "/api/v1/auth/register",
-        json={"email": "different@example.com", "username": "testuser", "password": "password12345"},
+        json={
+            "email": "different@example.com",
+            "username": "testuser",
+            "password": "password12345",
+        },
     )
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert "username" in response.json()["detail"].lower()
@@ -56,7 +76,11 @@ def test_user_login_flows(client: TestClient) -> None:
     # Register a user
     client.post(
         "/api/v1/auth/register",
-        json={"email": "auth@example.com", "username": "authuser", "password": "secretpassword123"},
+        json={
+            "email": "auth@example.com",
+            "username": "authuser",
+            "password": "secretpassword123",
+        },
     )
 
     # Test login via standard OAuth2 request form (Form Data)
@@ -88,7 +112,11 @@ def test_read_current_user_profile(client: TestClient) -> None:
     # Register user
     client.post(
         "/api/v1/auth/register",
-        json={"email": "profile@example.com", "username": "profileuser", "password": "password999"},
+        json={
+            "email": "profile@example.com",
+            "username": "profileuser",
+            "password": "password999",
+        },
     )
 
     # Login to get token

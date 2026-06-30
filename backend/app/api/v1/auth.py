@@ -14,7 +14,9 @@ from app.schemas.user import LoginRequest, TokenResponse, UserCreate, UserRespon
 router = APIRouter()
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED
+)
 def register(user_in: UserCreate, db: Session = Depends(get_db)) -> Any:
     """Register a new user account with default viewer roles."""
     return UserService.create_user(db, user_in=user_in)
@@ -39,9 +41,7 @@ def login(
 
 
 @router.post("/login/json", response_model=TokenResponse)
-def login_json(
-    credentials: LoginRequest, db: Session = Depends(get_db)
-) -> Any:
+def login_json(credentials: LoginRequest, db: Session = Depends(get_db)) -> Any:
     """Authenticate via secure application JSON payload to generate JWT."""
     user = UserService.authenticate(
         db,

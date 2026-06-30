@@ -1,11 +1,16 @@
-from contextlib import asynccontextmanager
 from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from app.api.v1.router import api_router
 from app.core.config import settings
+from app.core.rate_limiter import RateLimitMiddleware
 from app.infrastructure.database import Base, engine
-from app.infrastructure.models import User  # noqa: F401 (Imported to register model with Base metadata)
+from app.infrastructure.models import (
+    User,  # noqa: F401 (Imported to register model with Base metadata)
+)
 
 
 @asynccontextmanager
@@ -37,6 +42,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Connect centralized atomic rate limiting middleware
+app.add_middleware(RateLimitMiddleware, requests_per_minute=100)
 
 # Connect centralized router
 app.include_router(api_router, prefix="/api/v1")

@@ -1,6 +1,8 @@
 from collections.abc import Generator
+
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker, Session
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
 from app.core.config import settings
 
 # Engine configuration with pooling for performance under load
@@ -17,6 +19,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 class Base(DeclarativeBase):
     """Declarative Base class for SQLAlchemy 2.0 style static-checked models."""
+
     pass
 
 

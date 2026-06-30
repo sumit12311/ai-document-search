@@ -6,9 +6,9 @@ os.environ["ENVIRONMENT"] = "testing"
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.orm import Session, sessionmaker
+
 from app.infrastructure.database import Base, get_db
-from app.infrastructure.models import User  # Imported to register models on Base.metadata
 from app.main import app
 
 # Use local test.db file to ensure connection persistence across session instances
@@ -26,17 +26,17 @@ def db_session() -> Session:
     # Ensure any residual test.db tables are clean
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
-    
+
     session = TestingSessionLocal()
     try:
         yield session
     finally:
         session.close()
         Base.metadata.drop_all(bind=engine)
-        
+
         # Dispose of engine to release open file handles to SQLite test.db
         engine.dispose()
-        
+
         # Clean up the test database file if it exists
         try:
             if os.path.exists("./test.db"):
@@ -48,6 +48,7 @@ def db_session() -> Session:
 @pytest.fixture(scope="function")
 def client(db_session: Session) -> TestClient:
     """Fixture returning a test client with overridden database dependency routing."""
+
     def _get_test_db() -> Session:
         try:
             yield db_session
