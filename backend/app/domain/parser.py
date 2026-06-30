@@ -1,4 +1,5 @@
 import io
+
 from pypdf import PdfReader
 
 
@@ -16,16 +17,16 @@ class PDFParserService:
     def extract_text_from_pdf(pdf_bytes: bytes) -> list[tuple[int, str]]:
         """Extract text page-by-page from raw PDF bytes. Returns list of (page_num, text)."""
         pages_content = []
-        
+
         pdf_file = io.BytesIO(pdf_bytes)
         reader = PdfReader(pdf_file)
-        
+
         for idx, page in enumerate(reader.pages):
             text = page.extract_text() or ""
             # Basic cleaning: strip double spaces, normalize line endings
             cleaned_text = " ".join(text.split())
             pages_content.append((idx + 1, cleaned_text))  # 1-based page index
-            
+
         return pages_content
 
     @staticmethod
@@ -46,7 +47,7 @@ class PDFParserService:
             while start < len(text):
                 end = start + chunk_size
                 chunk_text = text[start:end]
-                
+
                 # Strip leading/trailing whitespaces from the chunk
                 chunk_text = chunk_text.strip()
                 if chunk_text:

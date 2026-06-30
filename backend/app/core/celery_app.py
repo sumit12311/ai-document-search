@@ -1,4 +1,5 @@
 from celery import Celery
+
 from app.core.config import settings
 
 celery_app = Celery(
@@ -16,5 +17,7 @@ celery_app.conf.update(
     enable_utc=True,
     task_track_started=True,
     task_time_limit=3600,  # Max 1 hour run-time
-    imports=["app.tasks.document_tasks"],  # Explicitly register document ingestion tasks
+    imports=[
+        "app.tasks.document_tasks"
+    ],  # Explicitly register document ingestion tasks
 )

@@ -1,9 +1,11 @@
 import logging
 import time
 from typing import Any
+
 from fastapi import Request, Response, status
-from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from redis import Redis
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+
 from app.core.config import settings
 
 logger = logging.getLogger("rate_limiter")
@@ -20,7 +22,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         super().__init__(app)
         self.requests_per_minute = requests_per_minute
         self.redis_client: Redis | None = None
-        self._local_cache: dict[str, list[float]] = {}  # Memory fallback when Redis is offline
+        self._local_cache: dict[
+            str, list[float]
+        ] = {}  # Memory fallback when Redis is offline
 
         # Safely attempt to initialize Redis connection
         try:
@@ -62,7 +66,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 if request_count > self.requests_per_minute:
                     is_allowed = False
             except Exception as e:
-                logger.error(f"Redis rate check failed: {e}. Falling back to local cache.")
+                logger.error(
+                    f"Redis rate check failed: {e}. Falling back to local cache."
+                )
                 is_allowed = self._check_in_memory(client_ip, now)
         else:
             is_allowed = self._check_in_memory(client_ip, now)
@@ -80,7 +86,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         """Fallback in-memory sliding window check."""
         timestamps = self._local_cache.get(identifier, [])
         # Filter timestamps outside of the 1-minute window
-        timestamps = [t for timestamps in [timestamps] for t in timestamps if t > now - 60]
+        timestamps = [
+            t for timestamps in [timestamps] for t in timestamps if t > now - 60
+        ]
         timestamps.append(now)
         self._local_cache[identifier] = timestamps
 

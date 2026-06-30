@@ -1,5 +1,6 @@
 import os
 import uuid
+
 from app.domain.storage_service import StorageService
 
 
@@ -14,16 +15,16 @@ class LocalStorageService(StorageService):
         # Generate clean unique identifier to prevent filename collisions
         unique_filename = f"{uuid.uuid4()}_{filename}"
         full_path = os.path.abspath(os.path.join(self.upload_dir, unique_filename))
-        
+
         with open(full_path, "wb") as f:
             f.write(file_content)
-            
+
         return full_path
 
     def get_file(self, storage_path: str) -> bytes:
         if not os.path.exists(storage_path):
             raise FileNotFoundError(f"Storage file not found at: {storage_path}")
-            
+
         with open(storage_path, "rb") as f:
             return f.read()
 

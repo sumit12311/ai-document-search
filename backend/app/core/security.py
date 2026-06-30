@@ -1,8 +1,10 @@
 # ruff: noqa: UP017
 from datetime import datetime, timedelta, timezone
 from typing import Any, cast
+
 from jose import JWTError, jwt
 from passlib.context import CryptContext
+
 from app.core.config import settings
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -18,7 +20,9 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return cast(bool, pwd_context.verify(plain_password, hashed_password))
 
 
-def create_access_token(subject: str | Any, expires_delta: timedelta | None = None) -> str:
+def create_access_token(
+    subject: str | Any, expires_delta: timedelta | None = None
+) -> str:
     """Generate a stateless JWT access token."""
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta

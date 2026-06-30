@@ -20,6 +20,14 @@ engine = create_engine(
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
+@pytest.fixture(scope="session", autouse=True)
+def mock_session_local_globally() -> None:
+    """Mock database SessionLocal globally inside Celery tasks to prevent connecting to production DB."""
+    from app.tasks import document_tasks
+
+    document_tasks.SessionLocal = TestingSessionLocal
+
+
 @pytest.fixture(scope="function")
 def db_session() -> Session:
     """Fixture that initializes tables, provides a clean session, and tear-downs tables."""
