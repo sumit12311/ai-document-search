@@ -1,13 +1,24 @@
+from contextlib import asynccontextmanager
+from collections.abc import AsyncGenerator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.core.config import settings
-from app.infrastructure.database import engine
-from app.infrastructure.models import Base
+from app.infrastructure.database import Base, engine
+from app.infrastructure.models import User  # noqa: F401 (Imported to register model with Base metadata)
 
-# Auto-create tables for seamless local setup. 
-# Production setups will use explicit Alembic migrations.
-Base.metadata.create_all(bind=engine)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    """Manages application startup and shutdown lifecycle events."""
+    if settings.ENVIRONMENT != "testing":
+        # Auto-create tables for local development/demo. Production environments should use Alembic.
+        try:
+            Base.metadata.create_all(bind=engine)
+        except Exception as e:
+            print(f"Warning: Relational database table auto-creation failed: {e}")
+    yield
+
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -15,6 +26,7 @@ app = FastAPI(
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
 # Standard Security Configuration for Cross-Origin Sharing

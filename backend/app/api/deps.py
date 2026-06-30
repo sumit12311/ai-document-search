@@ -1,7 +1,7 @@
-from collections.abc import Generator
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
+
 from app.core.security import decode_access_token
 from app.domain.user_service import UserService
 from app.infrastructure.database import get_db

@@ -1,7 +1,5 @@
 from fastapi import status
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
-from app.infrastructure.models import User, UserRole
 
 
 def test_user_registration_and_roles(client: TestClient) -> None:

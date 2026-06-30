@@ -1,13 +1,18 @@
+import os
+
+# Guarantee testing environment before importing app settings to prevent side-effects
+os.environ["ENVIRONMENT"] = "testing"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
-from app.core.config import settings
 from app.infrastructure.database import Base, get_db
+from app.infrastructure.models import User  # Imported to register models on Base.metadata
 from app.main import app
 
-# Use isolated, clean in-memory SQLite for blazing fast CI/CD and unit testing
-SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
+# Use local test.db file to ensure connection persistence across session instances
+SQLALCHEMY_DATABASE_URL = "sqlite:///./test.db"
 
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
@@ -18,13 +23,26 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engin
 @pytest.fixture(scope="function")
 def db_session() -> Session:
     """Fixture that initializes tables, provides a clean session, and tear-downs tables."""
+    # Ensure any residual test.db tables are clean
+    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
+    
     session = TestingSessionLocal()
     try:
         yield session
     finally:
         session.close()
         Base.metadata.drop_all(bind=engine)
+        
+        # Dispose of engine to release open file handles to SQLite test.db
+        engine.dispose()
+        
+        # Clean up the test database file if it exists
+        try:
+            if os.path.exists("./test.db"):
+                os.remove("./test.db")
+        except Exception:
+            pass
 
 
 @pytest.fixture(scope="function")
